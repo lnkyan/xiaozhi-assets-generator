@@ -361,7 +361,9 @@
       "tipLabel": "提示：",
       "optional": "唤醒词是可选的，不配置唤醒词时设备将无法语音唤醒。",
       "wakeNet9sOnly": "C3/C5/C6 芯片仅支持 WakeNet9s 轻量级模型。",
-      "wakeNet9Full": "S3/P4 芯片支持完整的 WakeNet9 模型，选择更多。"
-    }
+      "wakeNet9Full": "S3/P4 芯片支持完整的 WakeNet9 模型和 MultiNet 模型，选择更多。"
+    },
+      "customWakewordPinyin": "唤醒词的拼音，用空格分开。如：ni hao xiao zhi",
+      "customWakewordDisplay": "唤醒词的显示文字。如：你好小智"
   }
 }

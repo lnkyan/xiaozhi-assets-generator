@@ -57,20 +57,42 @@ class WakenetModelPacker {
    */
   async loadModelFromShare(modelName) {
     try {
-      // 所有wakenet模型都使用相同的文件名
-      const modelFiles = [
-        '_MODEL_INFO_',
-        'wn9_data',
-        'wn9_index'
-      ]
+      let modelFiles
+      switch (modelName) {
+        case 'mn5q8_cn':
+          modelFiles = [
+            ['multinet_model', modelName, '_MODEL_INFO_'],
+            ['multinet_model', modelName, 'mn5q8_data'],
+            ['multinet_model', modelName, 'mn5q8_index'],
+          ]
+          break;
+        case 'mn7_cn':
+          modelFiles = [
+            ['multinet_model', modelName, '_MODEL_INFO_'],
+            ['multinet_model', modelName, 'mn7_data'],
+            ['multinet_model', modelName, 'mn7_index'],
+            ['multinet_model', modelName, 'vocab'],
+            ['multinet_model', 'fst', 'commands_cn.txt'],
+            ['multinet_model', 'fst', 'commands_en.txt'],
+          ]
+          break;
+        default:
+          // 所有wakenet模型都使用相同的文件名
+          modelFiles = [
+            ['wakenet_model', modelName, '_MODEL_INFO_'],
+            ['wakenet_model', modelName, 'wn9_data'],
+            ['wakenet_model', modelName, 'wn9_index'],
+          ]
+          break
+      }
 
       let loadedFiles = 0
-      for (const fileName of modelFiles) {
+      for (const [modelFolder, modelType, fileName] of modelFiles) {
         try {
-          const response = await fetch(`./static/wakenet_model/${modelName}/${fileName}`)
+          const response = await fetch(`./static/${modelFolder}/${modelType}/${fileName}`)
           if (response.ok) {
             const fileData = await response.arrayBuffer()
-            this.addModelFile(modelName, fileName, fileData)
+            this.addModelFile(modelType, fileName, fileData)
             loadedFiles++
           } else {
             console.warn(`无法加载文件: ${fileName}, status: ${response.status}`)
@@ -96,16 +118,16 @@ class WakenetModelPacker {
    */
   packString(string, maxLen) {
     const bytes = new Uint8Array(maxLen)
-    
+
     // 使用ASCII编码，与Python版本保持一致
     // 不预留null终止符空间，完整使用maxLen字节
     const copyLen = Math.min(string.length, maxLen)
-    
+
     for (let i = 0; i < copyLen; i++) {
       // 使用charCodeAt获取ASCII码，只取低8位以确保兼容性
       bytes[i] = string.charCodeAt(i) & 0xFF
     }
-    
+
     // 剩余字节保持为0（默认初始化值）
     return bytes
   }
@@ -137,7 +159,7 @@ class WakenetModelPacker {
     // 计算所有文件的总数和数据
     let totalFileNum = 0
     const modelDataList = []
-    
+
     // 按模型名排序遍历
     for (const [modelName, files] of Array.from(this.models.entries()).sort((a, b) => a[0].localeCompare(b[0]))) {
       totalFileNum += files.size
@@ -152,7 +174,7 @@ class WakenetModelPacker {
     // 计算头部长度: 模型数量(4) + 每个模型信息(32+4+文件数*(32+4+4))
     const modelNum = this.models.size
     let headerLen = 4 // model_num
-    
+
     for (const model of modelDataList) {
       headerLen += 32 + 4 // model_name + file_number
       headerLen += model.files.length * (32 + 4 + 4) // 每个文件的 name + start + len
@@ -162,7 +184,7 @@ class WakenetModelPacker {
     const totalSize = headerLen + Array.from(this.models.values())
       .reduce((total, files) => total + Array.from(files.values())
         .reduce((fileTotal, fileData) => fileTotal + fileData.byteLength, 0), 0)
-    
+
     const output = new Uint8Array(totalSize)
     let offset = 0
 
@@ -172,12 +194,12 @@ class WakenetModelPacker {
 
     // 写入模型信息头
     let dataOffset = headerLen
-    
+
     for (const model of modelDataList) {
       // 写入模型名称
       output.set(this.packString(model.name, 32), offset)
       offset += 32
-      
+
       // 写入文件数量
       output.set(this.packUint32(model.files.length), offset)
       offset += 4
@@ -187,11 +209,11 @@ class WakenetModelPacker {
         // 文件名
         output.set(this.packString(fileName, 32), offset)
         offset += 32
-        
+
         // 文件起始位置
         output.set(this.packUint32(dataOffset), offset)
         offset += 4
-        
+
         // 文件长度
         output.set(this.packUint32(fileData.byteLength), offset)
         offset += 4
@@ -255,7 +277,7 @@ class WakenetModelPacker {
    */
   static isValidModel(modelName, chipModel) {
     const isC3OrC6 = chipModel === 'esp32c3' || chipModel === 'esp32c6'
-    
+
     if (isC3OrC6) {
       return modelName.startsWith('wn9s_')
     } else {
@@ -277,7 +299,7 @@ class WakenetModelPacker {
   getStats() {
     let totalFiles = 0
     let totalSize = 0
-    
+
     for (const files of this.models.values()) {
       totalFiles += files.size
       for (const fileData of files.values()) {
@@ -302,11 +324,11 @@ class WakenetModelPacker {
     // 测试字符串打包
     const testString = "test_model"
     const packedString = this.packString(testString, 32)
-    
+
     // 测试整数打包
     const testInt = 0x12345678
     const packedInt = this.packUint32(testInt)
-    
+
     return {
       stringPacking: {
         input: testString,

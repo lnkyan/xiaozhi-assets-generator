@@ -315,14 +315,19 @@ class AssetsBuilder {
     const chipModel = this.config.chip.model
     const wakeword = this.config.theme.wakeword
     
-    if (!wakeword) return null
+    if (!wakeword.id) return null
 
     // 根据芯片型号确定唤醒词模型类型
     const isC3OrC6 = chipModel === 'esp32c3' || chipModel === 'esp32c6'
-    const modelType = isC3OrC6 ? 'WakeNet9s' : 'WakeNet9'
-    
+    const isMultiNet = wakeword.id.startsWith('mn')
+    const modelType = isMultiNet ? 'MultiNet' : (isC3OrC6 ? 'WakeNet9s' : 'WakeNet9')
+
     return {
-      name: wakeword,
+      name: wakeword.id,
+      pinyin: wakeword.pinyin,
+      display: wakeword.display,
+      language: wakeword.language,
+      threshold: wakeword.threshold,
       type: modelType,
       filename: 'srmodels.bin'
     }
@@ -509,6 +514,18 @@ class AssetsBuilder {
     const wakewordInfo = this.getWakewordModelInfo()
     if (wakewordInfo) {
       indexData.srmodels = wakewordInfo.filename
+      if (wakewordInfo.type === 'MultiNet') {
+        indexData.multinet_model = {
+        "language": wakewordInfo.language,
+        "duration": 3000,
+          "threshold": wakewordInfo.threshold,
+          "commands": [{
+            "command": wakewordInfo.pinyin,
+            "text": wakewordInfo.display,
+            "action": "wake"
+          }]
+        }
+      }
     }
 
     // 添加字体信息

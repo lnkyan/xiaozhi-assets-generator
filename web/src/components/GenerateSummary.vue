@@ -169,7 +169,7 @@
           <div class="border-t pt-4">
             <h4 class="font-medium text-gray-900 mb-2">{{ $t('generateSummary.configSummary') }}</h4>
             <div class="text-xs text-gray-600 space-y-1">
-              <div v-if="config.theme.wakeword">{{ $t('generateSummary.wakeword') }} {{ getWakewordName() }}</div>
+              <div v-if="config.theme.wakeword.id">{{ $t('generateSummary.wakeword') }} {{ getWakewordName() }}</div>
               <div class="flex items-center">
                 <span>{{ $t('generateSummary.font') }} {{ getFontName() }}</span>
                 <span v-if="!fontLoaded" class="ml-2 animate-pulse text-blue-500">{{ $t('generateSummary.loading') }}</span>
@@ -484,7 +484,7 @@ const getWakewordName = () => {
     'wn9s_hilexin': 'Hi,乐鑫', 'wn9s_hiesp': 'Hi,ESP', 'wn9s_nihaoxiaozhi': '你好小智',
     'wn9_nihaoxiaozhi_tts': '你好小智', 'wn9_alexa': 'Alexa', 'wn9_jarvis_tts': 'Jarvis'
   }
-  return names[props.config.theme.wakeword] || props.config.theme.wakeword
+  return props.config.theme.wakeword.display || names[props.config.theme.wakeword.id] || props.config.theme.wakeword.id
 }
 
 const getFontName = () => {

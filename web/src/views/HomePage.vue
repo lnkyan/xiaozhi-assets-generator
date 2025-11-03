@@ -140,7 +140,13 @@ const config = ref({
     }
   },
   theme: {
-    wakeword: '',
+    wakeword: {
+      id: '',
+      pinyin: '',
+      display: '',
+      language: 'cn',
+      threshold: 0.2,
+    },
     font: {
       type: 'none',
       preset: '',
@@ -514,7 +520,13 @@ const confirmReset = async () => {
     config.value = {
       chip: currentChipConfig,
       theme: {
-        wakeword: '',
+        wakeword: {
+          id: '',
+          pinyin: '',
+          display: '',
+          language: 'cn',
+          threshold: 0.2,
+        },
         font: {
           type: 'none',
           preset: '',
