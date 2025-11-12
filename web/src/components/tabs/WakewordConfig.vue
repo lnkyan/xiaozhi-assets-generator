@@ -31,7 +31,7 @@
       <!-- 下拉选择 -->
       <div class="relative">
         <select 
-          :value="modelValue"
+          :value="modelConfig.id"
           @change="selectWakeword($event.target.value)"
           class="w-full border border-gray-300 rounded-md px-3 py-2 pr-10 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
         >
@@ -57,16 +57,36 @@
           </ul>
         </div>
       </div>
+
+      <!-- 自定义唤醒词 -->
+      <div v-if="supportCustomWakeword" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">{{ $t('wakewordConfig.customWakewordPinyin') }}</label>
+          <input
+            v-model="modelConfig.pinyin"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+          >
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">{{ $t('wakewordConfig.customWakewordDisplay') }}</label>
+          <input
+            v-model="modelConfig.display"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+          >
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
+import { useVModel } from '@vueuse/core'
 
 const props = defineProps({
   modelValue: {
-    type: String,
+    type: Object,
     default: ''
   },
   chipModel: {
@@ -76,6 +96,13 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue'])
+
+// 完整结构体的定义见HomePage.vue中的theme.wakeword
+const modelConfig = useVModel(props, 'modelValue', emit, {
+  deep: true, // 深度监听
+  passive: true // 被动模式，避免循环更新
+})
+const supportCustomWakeword = computed(() => modelConfig.value.id.startsWith('mn'))
 
 // 完整的唤醒词配置数据
 const wakewordData = [
@@ -136,7 +163,9 @@ const wakewordData = [
   { id: 'wn9_nihaoxiaoan_tts2', name: '你好小安', model: 'WakeNet9' },
   { id: 'wn9_ni3hao3xiao3mai4_tts2', name: '你好小脉', model: 'WakeNet9' },
   { id: 'wn9_ni3hao3xiao3rui4_tts3', name: '你好小瑞', model: 'WakeNet9' },
-  { id: 'wn9_hai1xiao3ou1_tts3', name: '嗨小欧', model: 'WakeNet9' }
+  { id: 'wn9_hai1xiao3ou1_tts3', name: '嗨小欧', model: 'WakeNet9' },
+  { id: 'mn5q8_cn', name: '自定义唤醒词mn5q8', model: 'MultiNet' },
+  { id: 'mn7_cn', name: '自定义唤醒词mn7', model: 'MultiNet' },
 ]
 
 // 判断芯片是否支持 WakeNet9
@@ -154,7 +183,7 @@ const supportWakeNet9s = computed(() => {
 // 根据芯片型号过滤可用的唤醒词
 const availableWakewords = computed(() => {
   if (supportWakeNet9.value) {
-    return wakewordData.filter(w => w.model === 'WakeNet9')
+    return wakewordData.filter(w => w.model === 'WakeNet9' || w.model === 'MultiNet')
   } else if (supportWakeNet9s.value) {
     return wakewordData.filter(w => w.model === 'WakeNet9s')
   } else {
@@ -164,17 +193,11 @@ const availableWakewords = computed(() => {
 })
 
 const selectWakeword = (id) => {
-  // 如果选择的是空值，清除选择
-  if (id === '') {
-    emit('update:modelValue', '')
-    return
-  }
-  
   // 如果点击的是已选中的唤醒词，则取消选中
-  if (props.modelValue === id) {
-    emit('update:modelValue', '')
+  if (modelConfig.value.id === id) {
+    modelConfig.value.id = ''
   } else {
-    emit('update:modelValue', id)
+    modelConfig.value.id = id
   }
 }
 

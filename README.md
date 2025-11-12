@@ -208,7 +208,17 @@
             "file": "sleepy.png"
         },
         ...
-    ]
+    ],
+    "multinet_model": {
+        "language": "cn",
+        "duration": 3000,
+        "threshold": 0.2,
+        "commands": [{
+            "command": "xiao zhi xiao zhi",
+            "text": "小智小智",
+            "action": "wake"
+        }]
+    }
 }
 ```
 

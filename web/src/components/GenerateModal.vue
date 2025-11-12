@@ -341,7 +341,7 @@ const getWakewordName = () => {
     'wn9_nihaoxiaozhi_tts': '你好小智',
     'wn9_alexa': 'Alexa'
   }
-  return names[props.config.theme.wakeword] || props.config.theme.wakeword
+  return props.config.theme.wakeword.display || names[props.config.theme.wakeword.id] || props.config.theme.wakeword.id
 }
 
 const getFontName = () => {
@@ -376,14 +376,19 @@ const initializeFileList = () => {
   })
 
   // 添加唤醒词模型（如果有配置）
-  if (props.config.theme.wakeword) {
+  if (props.config.theme.wakeword.id) {
+    const modelSizes = {
+      'mn5q8_cn': '2.1MB',
+      'mn7_cn': '2.6MB',
+      'other': '~300KB',
+    }
     fileList.value.push({
       id: 'srmodels',
       name: 'srmodels.bin',
       description: '唤醒词模型',
       icon: MicIcon,
       iconColor: 'text-green-500',
-      size: '~300KB'
+      size: modelSizes[props.config.theme.wakeword.id] || modelSizes['other']
     })
   }
 
